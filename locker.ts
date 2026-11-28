@@ -24,19 +24,30 @@ export const getSecret = async (salt: string): Promise<string> => {
   return hashHex;
 };
 
+/**
+ * Returns true if `email` equals one of `allowedEmails` or is matched in full
+ * by one of them interpreted as a regular expression. Patterns are implicitly
+ * anchored (`^(?:pattern)$`), so `bob@x.com` does not admit `notbob@x.com`.
+ */
+export const emailMatches = (
+  email: string,
+  allowedEmails: string[],
+): boolean =>
+  allowedEmails.some((pattern) => {
+    if (email === pattern) return true;
+    try {
+      return new RegExp(`^(?:${pattern})$`).test(email);
+    } catch {
+      return false;
+    }
+  });
+
 export const emailRegexpChecker =
   (allowedEmails: string[]) => async (c: Context): Promise<boolean> => {
     const auth = await getAuth(c);
     const email = auth?.email;
     if (typeof email !== "string") return false;
-    return allowedEmails.some((pattern) => {
-      if (email === pattern) return true;
-      try {
-        return new RegExp(pattern).test(email);
-      } catch {
-        return false;
-      }
-    });
+    return emailMatches(email, allowedEmails);
   };
 
 export interface Locker {
