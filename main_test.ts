@@ -1,6 +1,6 @@
 import { assertEquals } from "jsr:@std/assert@^1.0.14";
 import { getOidcIssuer, getSessionSecretSalt } from "./main.ts";
-import { emailMatches } from "./locker.ts";
+import { emailMatches, forwardedHttps } from "./locker.ts";
 
 Deno.test("getOidcIssuer defaults to LastLogin", () => {
   assertEquals(getOidcIssuer(() => undefined), "https://lastlogin.net/");
@@ -52,4 +52,10 @@ Deno.test("emailMatches anchors every alternative", () => {
 Deno.test("emailMatches rejects invalid patterns and empty lists", () => {
   assertEquals(emailMatches("bob@x.com", ["("]), false);
   assertEquals(emailMatches("bob@x.com", []), false);
+});
+
+Deno.test("forwardedHttps upgrades only proxied https requests", () => {
+  const proxied = new Request("http://app.example/x?y", { headers: { "x-forwarded-proto": "https" } });
+  assertEquals(forwardedHttps(proxied).url, "https://app.example/x?y");
+  assertEquals(forwardedHttps(new Request("http://app.example/")).url, "http://app.example/");
 });

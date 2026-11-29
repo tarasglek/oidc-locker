@@ -50,6 +50,13 @@ export const emailRegexpChecker =
     return emailMatches(email, allowedEmails);
   };
 
+// Behind a TLS-terminating proxy the request URL is http://, so the OIDC redirect_uri would be
+// too. Strict providers refuse http redirect URIs; use the URL the browser actually used.
+export const forwardedHttps = (req: Request): Request =>
+  req.headers.get("x-forwarded-proto") === "https" && req.url.startsWith("http:")
+    ? new Request(req.url.replace(/^http:/, "https:"), req)
+    : req;
+
 export interface Locker {
   checker: ((c: Context) => Promise<boolean> | boolean) | undefined;
   oidcConfig: Partial<OidcAuthEnv> | undefined;
@@ -94,6 +101,7 @@ export const Locker: Locker = {
 
   oidcAuthMiddleware() {
     return async (c: Context, next: Next) => {
+      c.req.raw = forwardedHttps(c.req.raw);
       if (!c.get("oidcAuthEnv")) {
         await initOidcAuthMiddleware(this.oidcConfig!)(c, async () => {});
       }
