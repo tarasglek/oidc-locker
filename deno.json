@@ -1,6 +1,6 @@
 {
   "name": "@tarasglek/locker",
-  "version": "0.1.7",
+  "version": "0.1.8",
   "license": "BSD-3-Clause",
   "exports": "./locker.ts",
   "nodeModulesDir": "auto",

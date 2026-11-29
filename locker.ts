@@ -36,7 +36,9 @@ export const emailMatches = (
   allowedEmails.some((pattern) => {
     if (email === pattern) return true;
     try {
-      return new RegExp(`^(?:${pattern})$`).test(email);
+      // A bare "." in an email pattern means a dot; only ".*", ".+", ".?", ".{n}" stay wildcards.
+      const literalDots = pattern.replace(/(?<!\\)\.(?![*+?{])/g, "\\.");
+      return new RegExp(`^(?:${literalDots})$`).test(email);
     } catch {
       return false;
     }

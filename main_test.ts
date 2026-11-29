@@ -59,3 +59,12 @@ Deno.test("forwardedHttps upgrades only proxied https requests", () => {
   assertEquals(forwardedHttps(proxied).url, "https://app.example/x?y");
   assertEquals(forwardedHttps(new Request("http://app.example/")).url, "http://app.example/");
 });
+
+Deno.test("emailMatches treats unquantified dots as literal", () => {
+  assertEquals(emailMatches("a@glek.net", [".*@glek.net"]), true);
+  assertEquals(emailMatches("a@glekXnet", [".*@glek.net"]), false);
+  assertEquals(emailMatches("a@xyco.uk", [".+@x.co.uk"]), false);
+  assertEquals(emailMatches("aXb@x.com", ["a.b@x.com"]), false);
+  assertEquals(emailMatches("a@glek.net", [".*@glek\\.net$"]), true);
+  assertEquals(emailMatches("ab@x.com", ["a.?b@x.com"]), true);
+});
